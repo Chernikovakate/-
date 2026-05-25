@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оценка риска ПОД/ФТ</title>
+  <style>
+    :root{--bg:#0b1020;--card:#111827;--muted:#94a3b8;--text:#e5e7eb;--acc:#22c55e;--acc2:#f59e0b;--bad:#ef4444;--line:#243041}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#0b1020,#111827);color:var(--text)}
+    .wrap{max-width:1180px;margin:0 auto;padding:24px}
+    .hero{background:rgba(17,24,39,.92);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:18px}
+    h1{margin:0 0 10px;font-size:30px}
+    .sub{color:var(--muted);line-height:1.55}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    .card{background:rgba(17,24,39,.92);border:1px solid var(--line);border-radius:20px;padding:18px}
+    .section-title{font-size:18px;margin:0 0 12px}
+    label{display:block;font-size:14px;margin:12px 0 6px;color:#cbd5e1}
+    input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:var(--text);outline:none}
+    input:focus{border-color:#60a5fa}
+    .checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .check{background:#0b1220;border:1px solid #223044;border-radius:12px;padding:12px;display:flex;align-items:flex-start;gap:8px;line-height:1.35}
+    .check input{width:auto;margin-top:2px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+    button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+    .primary{background:var(--acc);color:#052e16}.ghost{background:#1f2937;color:var(--text);border:1px solid #334155}
+    .result{display:flex;flex-direction:column;gap:12px}
+    .score{font-size:48px;font-weight:800;line-height:1}
+    .pill{display:inline-block;padding:8px 12px;border-radius:999px;font-weight:700}
+    .low{background:rgba(34,197,94,.15);color:#86efac}.mid{background:rgba(245,158,11,.16);color:#fcd34d}.high{background:rgba(239,68,68,.16);color:#fca5a5}
+    .meter{height:14px;background:#0b1220;border:1px solid #223044;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);transition:width .35s ease}
+    .muted{color:var(--muted);font-size:13px;line-height:1.45}
+    .table{width:100%;border-collapse:collapse;font-size:14px;overflow:hidden;border-radius:14px}
+    .table th,.table td{border-bottom:1px solid #243041;padding:10px 8px;text-align:left;vertical-align:top}
+    .table th{color:#cbd5e1;background:#0b1220}
+    .small{font-size:12px;color:var(--muted)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .footer{margin-top:16px;color:var(--muted);font-size:12px}
+    .note{background:rgba(59,130,246,.10);border:1px solid rgba(96,165,250,.35);padding:12px 14px;border-radius:14px;color:#dbeafe;line-height:1.45}
+    @media (max-width: 900px){.grid,.two,.checks{grid-template-columns:1fr}.score{font-size:38px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Анкета оценки риска ПОД/ФТ</h1>
+      <div class="sub">Статический сайт с JavaScript-расчётом: пользователь заполняет проверяемые индикаторы и сразу получает интегральный риск. Сайт подходит для GitHub Pages и легко редактируется прямо в `index.html`.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">1. Данные организации</h2>
+        <label>Название организации</label>
+        <input id="name" placeholder="ООО Пример" />
+        <label>Возраст компании, месяцев</label>
+        <input id="age" type="number" min="0" step="1" placeholder="18" />
+        <label>Доля наличных расчетов, %</label>
+        <input id="cash" type="number" min="0" max="100" step="0.1" placeholder="15" />
+        <label>Доля основных средств в активах, %</label>
+        <input id="fa" type="number" min="0" max="100" step="0.1" placeholder="25" />
+        <label>Доля прочих доходов, %</label>
+        <input id="otherIncome" type="number" min="0" max="100" step="0.1" placeholder="8" />
+
+        <h2 class="section-title" style="margin-top:18px">2. Проверяемые признаки</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="beneficial" />Невозможно установить бенефициара</label>
+          <label class="check"><input type="checkbox" id="massAddr" />Массовый адрес регистрации</label>
+          <label class="check"><input type="checkbox" id="massHead" />Массовый руководитель / учредитель</label>
+          <label class="check"><input type="checkbox" id="riskActivity" />Высокорисковый вид деятельности</label>
+          <label class="check"><input type="checkbox" id="mismatch" />Профиль не совпадает с операциями</label>
+          <label class="check"><input type="checkbox" id="siteMissing" />Нет сайта или следов деятельности</label>
+          <label class="check"><input type="checkbox" id="zskRed" />Красная зона ЗСК</label>
+          <label class="check"><input type="checkbox" id="bankruptcy" />Банкротство / ликвидация / стресс-реорганизация</label>
+          <label class="check"><input type="checkbox" id="blocked" />Блокировка счетов / крупные ИП</label>
+          <label class="check"><input type="checkbox" id="negative" />Устойчивая негативная информация</label>
+          <label class="check"><input type="checkbox" id="staffChurn" />Частая смена руководителя</label>
+          <label class="check"><input type="checkbox" id="reportingGap" />Неполная отчетность</label>
+        </div>
+
+        <div class="actions">
+          <button class="primary" onclick="calc()">Рассчитать риск</button>
+          <button class="ghost" onclick="resetForm()">Очистить</button>
+        </div>
+      </div>
+
+      <div class="card result">
+        <h2 class="section-title">Результат</h2>
+        <div class="score" id="score">0.000</div>
+        <div><span class="pill low" id="level">Низкий риск</span></div>
+        <div class="meter"><div class="bar" id="bar"></div></div>
+        <div class="muted" id="interp">Заполните анкету и нажмите «Рассчитать риск».</div>
+        <div class="note">Если часть полей не заполнена, система использует пониженную достоверность анкеты и корректирует итоговый результат.</div>
+        <div class="two">
+          <div>
+            <div class="small">Текущий балл</div>
+            <div id="raw">0</div>
+          </div>
+          <div>
+            <div class="small">Достоверность анкеты</div>
+            <div id="cred">1.00</div>
+          </div>
+        </div>
+        <h3 class="section-title" style="margin-top:6px">Краткая шкала</h3>
+        <table class="table">
+          <tr><th>Диапазон</th><th>Уровень</th></tr>
+          <tr><td>0.00 - 0.25</td><td>Низкий</td></tr>
+          <tr><td>0.25 - 0.50</td><td>Умеренный</td></tr>
+          <tr><td>0.50 - 0.75</td><td>Повышенный</td></tr>
+          <tr><td>0.75 - 1.00</td><td>Высокий</td></tr>
+        </table>
+        <div class="footer">Демо-версия для GitHub Pages. Код специально сделан в одном файле, чтобы его было удобно править вручную.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const W = {
+  beneficial:0.065, massAddr:0.043, massHead:0.043, riskActivity:0.051, mismatch:0.051, siteMissing:0.037,
+  age:0.041, cash:0.034, fa:0.039, otherIncome:0.039,
+  zskRed:0.053, bankruptcy:0.044, blocked:0.044, negative:0.035, staffChurn:0.035, reportingGap:0.039
+};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function qnum(id){const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v;}
+function qcheck(id){return document.getElementById(id).checked?1:0;}
+function scoreAge(m){if(m===null) return 0.5; if(m<12) return 1; if(m<24) return 0.5; return 0;}
+function scoreCash(v){if(v===null) return 0.5; if(v>30) return 1; if(v>15) return 0.5; return 0;}
+function scoreFA(v){if(v===null) return 0.5; if(v<5 || v>80) return 1; if(v<10 || v>70) return 0.5; return 0;}
+function scoreOI(v){if(v===null) return 0.5; if(v>20) return 1; if(v>10) return 0.5; return 0;}
+function calc(){
+  const values = {
+    beneficial:qcheck('beneficial'), massAddr:qcheck('massAddr'), massHead:qcheck('massHead'), riskActivity:qcheck('riskActivity'),
+    mismatch:qcheck('mismatch'), siteMissing:qcheck('siteMissing'), zskRed:qcheck('zskRed'), bankruptcy:qcheck('bankruptcy'),
+    blocked:qcheck('blocked'), negative:qcheck('negative'), staffChurn:qcheck('staffChurn'), reportingGap:qcheck('reportingGap'),
+    age:scoreAge(qnum('age')), cash:scoreCash(qnum('cash')), fa:scoreFA(qnum('fa')), otherIncome:scoreOI(qnum('otherIncome'))
+  };
+  const missing = ['age','cash','fa','otherIncome'].filter(id=>qnum(id)===null).length;
+  const D = clamp(1 - missing*0.05, 0.8, 1.0);
+  let s = 0;
+  for (const k in W) s += values[k]*W[k];
+  const r = clamp(s / D, 0, 1);
+  document.getElementById('raw').textContent = s.toFixed(3);
+  document.getElementById('cred').textContent = D.toFixed(2);
+  document.getElementById('score').textContent = r.toFixed(3);
+  document.getElementById('bar').style.width = (r*100).toFixed(1)+'%';
+  let lvl='Низкий риск', cls='low', txt='Организация демонстрирует ограниченное число настораживающих признаков; допустим стандартный режим проверки.';
+  if(r>=0.75){lvl='Высокий риск';cls='high';txt='Зафиксирована концентрация сильных индикаторов; требуется усиленный контроль и расширенная верификация сведений.'}
+  else if(r>=0.5){lvl='Повышенный риск';cls='high';txt='Наблюдается совокупность значимых признаков; необходим усиленный контроль и дополнительная проверка.'}
+  else if(r>=0.25){lvl='Умеренный риск';cls='mid';txt='Выявлены отдельные риск-сигналы; требуется углубленная проверка части параметров.'}
+  const pill=document.getElementById('level'); pill.className='pill '+cls; pill.textContent=lvl;
+  document.getElementById('interp').textContent = txt;
+}
+function resetForm(){document.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox') i.checked=false; else i.value='';}); calc();}
+calc();
+</script>
+</body>
+</html>
